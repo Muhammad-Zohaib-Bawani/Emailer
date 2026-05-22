@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { Mail, CheckCircle2, X, Activity, Zap, Bot, Unlink } from "lucide-react";
 
 type Status = {
   configured: boolean;
@@ -43,9 +44,7 @@ function SettingsContent() {
       {success === "gmail_connected" && (
         <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3">
           <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center shrink-0">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
+            <CheckCircle2 size={16} className="text-green-600" />
           </div>
           <p className="text-green-800 font-medium text-sm">Gmail connected successfully!</p>
         </div>
@@ -53,9 +52,7 @@ function SettingsContent() {
       {error && (
         <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3">
           <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center shrink-0">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <X size={16} className="text-red-600" />
           </div>
           <p className="text-red-800 text-sm">
             {error === "gmail_denied" ? "Access denied by Google" : error === "oauth_failed" ? "OAuth authentication failed" : error}
@@ -64,14 +61,12 @@ function SettingsContent() {
       )}
 
       <div className="space-y-5">
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+        {/* Gmail Card */}
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-red-50 rounded-lg flex items-center justify-center">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                  <polyline points="22,6 12,13 2,6"/>
-                </svg>
+                <Mail size={18} className="text-red-500" />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900 text-sm">Gmail Account</h3>
@@ -79,81 +74,70 @@ function SettingsContent() {
               </div>
             </div>
             {status?.connected && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
                 <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
                 Connected
               </span>
             )}
           </div>
-
           <div className="p-5">
             {status?.connected ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
                   <div className="w-9 h-9 bg-white rounded-lg border border-gray-200 flex items-center justify-center shrink-0">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                      <polyline points="22,6 12,13 2,6"/>
-                    </svg>
+                    <Mail size={16} className="text-gray-500" />
                   </div>
                   <div>
-                    <p className="font-medium text-gray-900 text-sm">{status.email}</p>
+                    <p className="font-semibold text-gray-900 text-sm">{status.email}</p>
                     <p className="text-xs text-gray-500">Sending emails from this address</p>
                   </div>
                 </div>
                 <button onClick={disconnect} disabled={disconnecting}
-                  className="px-4 py-2 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50 transition-colors disabled:opacity-50">
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50 transition-colors disabled:opacity-50">
+                  <Unlink size={14} />
                   {disconnecting ? "Disconnecting..." : "Disconnect Gmail"}
                 </button>
               </div>
-            ) : (
-              <div>
-                {!status?.configured ? (
-                  <div className="space-y-4">
-                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                      <p className="font-semibold text-amber-900 text-sm mb-2">Setup required</p>
-                      <p className="text-xs text-amber-700 mb-2">Add these to your <code className="bg-amber-100 px-1 rounded font-mono">.env.local</code> file:</p>
-                      <pre className="text-xs bg-amber-100 border border-amber-200 p-3 rounded-lg overflow-auto font-mono text-amber-900 leading-relaxed">
+            ) : !status?.configured ? (
+              <div className="space-y-4">
+                <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                  <p className="font-semibold text-amber-900 text-sm mb-2">Setup required</p>
+                  <p className="text-xs text-amber-700 mb-2">Add these to your <code className="bg-amber-100 px-1 rounded font-mono">.env.local</code>:</p>
+                  <pre className="text-xs bg-amber-100 border border-amber-200 p-3 rounded-lg overflow-auto font-mono text-amber-900 leading-relaxed">
 {`GOOGLE_CLIENT_ID=your-client-id
 GOOGLE_CLIENT_SECRET=your-client-secret
 GOOGLE_REDIRECT_URI=http://localhost:3000/api/gmail/callback`}
-                      </pre>
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">How to get credentials</p>
-                      <ol className="space-y-1.5 text-xs text-gray-500">
-                        <li className="flex gap-2"><span className="text-gray-400 shrink-0">1.</span> Go to <strong className="text-gray-700">console.cloud.google.com</strong></li>
-                        <li className="flex gap-2"><span className="text-gray-400 shrink-0">2.</span> Create a new project</li>
-                        <li className="flex gap-2"><span className="text-gray-400 shrink-0">3.</span> Enable the <strong className="text-gray-700">Gmail API</strong></li>
-                        <li className="flex gap-2"><span className="text-gray-400 shrink-0">4.</span> Create <strong className="text-gray-700">OAuth 2.0 credentials</strong> (Web Application)</li>
-                        <li className="flex gap-2"><span className="text-gray-400 shrink-0">5.</span> Add <code className="bg-gray-100 px-1 rounded font-mono">http://localhost:3000/api/gmail/callback</code> as redirect URI</li>
-                        <li className="flex gap-2"><span className="text-gray-400 shrink-0">6.</span> Copy Client ID and Secret to <code className="bg-gray-100 px-1 rounded font-mono">.env.local</code></li>
-                        <li className="flex gap-2"><span className="text-gray-400 shrink-0">7.</span> Restart the dev server</li>
-                      </ol>
-                    </div>
-                  </div>
-                ) : (
-                  <a href="/api/gmail/auth" className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                      <polyline points="22,6 12,13 2,6"/>
-                    </svg>
-                    Connect Gmail Account
-                  </a>
-                )}
+                  </pre>
+                </div>
+                <ol className="space-y-1.5 text-xs text-gray-500">
+                  {[
+                    <>Go to <strong className="text-gray-700">console.cloud.google.com</strong></>,
+                    <>Create a new project</>,
+                    <>Enable the <strong className="text-gray-700">Gmail API</strong></>,
+                    <>Create <strong className="text-gray-700">OAuth 2.0 credentials</strong> (Web Application)</>,
+                    <>Add callback URL as redirect URI</>,
+                    <>Copy Client ID &amp; Secret to <code className="bg-gray-100 px-1 rounded font-mono">.env.local</code></>,
+                    <>Restart the dev server</>,
+                  ].map((step, i) => (
+                    <li key={i} className="flex gap-2"><span className="text-gray-400 shrink-0">{i + 1}.</span>{step}</li>
+                  ))}
+                </ol>
               </div>
+            ) : (
+              <a href="/api/gmail/auth" className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm">
+                <Mail size={15} />
+                Connect Gmail Account
+              </a>
             )}
           </div>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+        {/* Groq AI Card */}
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-purple-50 rounded-lg flex items-center justify-center">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9333ea" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
-                  <circle cx="7.5" cy="14.5" r="1.5"/><circle cx="16.5" cy="14.5" r="1.5"/>
-                </svg>
+                <Bot size={18} className="text-purple-600" />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900 text-sm">Groq AI <span className="text-xs font-normal text-gray-400">(Free)</span></h3>
@@ -161,19 +145,16 @@ GOOGLE_REDIRECT_URI=http://localhost:3000/api/gmail/callback`}
               </div>
             </div>
             {status?.hasGroqKey && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold">
                 <span className="w-1.5 h-1.5 bg-purple-500 rounded-full" />
                 Active
               </span>
             )}
           </div>
-
           <div className="p-5">
             {status?.hasGroqKey ? (
               <div className="flex items-center gap-2 text-sm text-green-700">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
+                <CheckCircle2 size={16} className="text-green-500" />
                 Groq API key configured. AI generation is active.
               </div>
             ) : (
@@ -183,23 +164,21 @@ GOOGLE_REDIRECT_URI=http://localhost:3000/api/gmail/callback`}
                   <p className="text-xs text-purple-600">Groq is 100% free — no credit card needed.</p>
                 </div>
                 <ol className="space-y-1.5 text-xs text-gray-500">
-                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">1.</span> Go to <strong className="text-gray-700">console.groq.com</strong> and sign up for free</li>
-                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">2.</span> Create an API key</li>
-                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">3.</span> Add to <code className="bg-gray-100 px-1 rounded font-mono">.env.local</code>: <code className="bg-gray-100 px-1 rounded font-mono">GROQ_API_KEY=your-key</code></li>
-                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">4.</span> Restart the dev server</li>
+                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">1.</span>Go to <strong className="text-gray-700">console.groq.com</strong> and sign up</li>
+                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">2.</span>Create an API key</li>
+                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">3.</span>Add <code className="bg-gray-100 px-1 rounded font-mono">GROQ_API_KEY=your-key</code> to <code className="bg-gray-100 px-1 rounded font-mono">.env.local</code></li>
+                  <li className="flex gap-2"><span className="text-gray-400 shrink-0">4.</span>Restart the dev server</li>
                 </ol>
-                <p className="text-xs text-gray-400">Without a Groq key, a basic template is used instead.</p>
               </div>
             )}
           </div>
         </div>
 
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <div className="p-5 border-b border-gray-100 flex items-center gap-3">
+        {/* Email Tracking Card */}
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
             <div className="w-9 h-9 bg-green-50 rounded-lg flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-              </svg>
+              <Activity size={18} className="text-green-600" />
             </div>
             <div>
               <h3 className="font-semibold text-gray-900 text-sm">Email Tracking</h3>
@@ -208,19 +187,21 @@ GOOGLE_REDIRECT_URI=http://localhost:3000/api/gmail/callback`}
           </div>
           <div className="p-5 space-y-3">
             {[
-              { icon: "✓", color: "text-green-600 bg-green-50", label: "Open tracking", desc: "Via invisible tracking pixel" },
-              { icon: "●", color: "text-blue-500 bg-blue-50", label: "Reply tracking", desc: "Manually mark replied in campaign view" },
-              { icon: "●", color: "text-blue-500 bg-blue-50", label: "Send history", desc: "All emails logged with timestamps" },
-            ].map(item => (
-              <div key={item.label} className="flex items-start gap-3">
-                <span className={`w-5 h-5 rounded flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${item.color}`}>{item.icon}</span>
+              { Icon: CheckCircle2, color: "text-green-500", label: "Open tracking", desc: "Via invisible tracking pixel" },
+              { Icon: Zap, color: "text-blue-500", label: "Reply tracking", desc: "Manually mark replied in campaign view" },
+              { Icon: Zap, color: "text-blue-500", label: "Send history", desc: "All emails logged with timestamps" },
+            ].map(({ Icon, color, label, desc }) => (
+              <div key={label} className="flex items-start gap-3">
+                <Icon size={16} className={`${color} shrink-0 mt-0.5`} />
                 <div>
-                  <p className="text-sm font-medium text-gray-700">{item.label}</p>
-                  <p className="text-xs text-gray-400">{item.desc}</p>
+                  <p className="text-sm font-medium text-gray-700">{label}</p>
+                  <p className="text-xs text-gray-400">{desc}</p>
                 </div>
               </div>
             ))}
-            <p className="text-xs text-gray-400 pt-1 border-t border-gray-100">Note: Open tracking requires your recipient's email client to load images.</p>
+            <p className="text-xs text-gray-400 pt-2 border-t border-gray-100">
+              Open tracking requires the recipient&apos;s email client to load images.
+            </p>
           </div>
         </div>
       </div>

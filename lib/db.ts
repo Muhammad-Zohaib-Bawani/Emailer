@@ -1,57 +1,150 @@
 import { createClient } from "@libsql/client";
+import fs from "fs";
+import path from "path";
 
 const client = createClient({
   url: process.env.TURSO_DATABASE_URL!,
   authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
+function parseCSV(content: string): string[][] {
+  const rows: string[][] = [];
+  let current: string[] = [];
+  let field = "";
+  let inQuotes = false;
+  let i = 0;
+
+  while (i < content.length) {
+    const ch = content[i];
+    if (inQuotes) {
+      if (ch === '"' && content[i + 1] === '"') {
+        field += '"';
+        i += 2;
+      } else if (ch === '"') {
+        inQuotes = false;
+        i++;
+      } else {
+        field += ch;
+        i++;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+        i++;
+      } else if (ch === ',') {
+        current.push(field);
+        field = "";
+        i++;
+      } else if (ch === '\n') {
+        current.push(field);
+        field = "";
+        rows.push(current);
+        current = [];
+        i++;
+      } else if (ch === '\r') {
+        i++;
+      } else {
+        field += ch;
+        i++;
+      }
+    }
+  }
+  if (field || current.length > 0) {
+    current.push(field);
+    rows.push(current);
+  }
+  return rows;
+}
+
+async function seedCSVContacts() {
+  const csvPath = path.join(process.cwd(), "public", "bark UK old - Sheet1.csv");
+  if (!fs.existsSync(csvPath)) return;
+
+  const countResult = await client.execute("SELECT COUNT(*) as count FROM contacts");
+  const existing = Number(countResult.rows[0]["count"]);
+  if (existing > 0) return;
+
+  const content = fs.readFileSync(csvPath, "utf-8");
+  const rows = parseCSV(content);
+
+  // Row 0 is blank, row 1 is header — skip both
+  const dataRows = rows.slice(2);
+
+  const stmts = dataRows
+    .filter(row => row.length >= 3 && row[2] && row[2].includes("@"))
+    .map(row => ({
+      sql: "INSERT OR IGNORE INTO contacts (email, name, niche, company, data) VALUES (?, ?, ?, ?, ?)",
+      args: [
+        row[2].trim(),
+        row[1]?.trim() || null,
+        row[4]?.trim() || null,
+        null,
+        JSON.stringify({
+          region: row[0]?.trim() || null,
+          phone: row[3]?.trim() || null,
+          budget: row[5]?.trim() || null,
+          location: row[6]?.trim() || null,
+          service: row[4]?.trim() || null,
+          details: row[7]?.trim() || null,
+        }),
+      ] as (string | null)[],
+    }));
+
+  if (stmts.length > 0) {
+    await client.batch(stmts, "write");
+  }
+}
+
 let initPromise: Promise<void> | null = null;
 
 async function init() {
   if (!initPromise) {
-    initPromise = client.executeMultiple(`
-      PRAGMA foreign_keys = ON;
+    initPromise = (async () => {
+      await client.executeMultiple(`
+        PRAGMA foreign_keys = ON;
 
-      CREATE TABLE IF NOT EXISTS contacts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        email TEXT NOT NULL UNIQUE,
-        name TEXT,
-        niche TEXT,
-        company TEXT,
-        data TEXT DEFAULT '{}',
-        created_at TEXT DEFAULT (datetime('now'))
-      );
+        CREATE TABLE IF NOT EXISTS contacts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          email TEXT NOT NULL UNIQUE,
+          name TEXT,
+          niche TEXT,
+          company TEXT,
+          data TEXT DEFAULT '{}',
+          created_at TEXT DEFAULT (datetime('now'))
+        );
 
-      CREATE TABLE IF NOT EXISTS campaigns (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        subject TEXT NOT NULL,
-        body TEXT NOT NULL,
-        niche TEXT,
-        status TEXT DEFAULT 'draft',
-        created_at TEXT DEFAULT (datetime('now')),
-        sent_at TEXT
-      );
+        CREATE TABLE IF NOT EXISTS campaigns (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          subject TEXT NOT NULL,
+          body TEXT NOT NULL,
+          niche TEXT,
+          status TEXT DEFAULT 'draft',
+          created_at TEXT DEFAULT (datetime('now')),
+          sent_at TEXT
+        );
 
-      CREATE TABLE IF NOT EXISTS email_logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        campaign_id INTEGER NOT NULL,
-        contact_id INTEGER NOT NULL,
-        email TEXT NOT NULL,
-        status TEXT DEFAULT 'pending',
-        sent_at TEXT,
-        opened_at TEXT,
-        replied INTEGER DEFAULT 0,
-        error TEXT,
-        FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE,
-        FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE CASCADE
-      );
+        CREATE TABLE IF NOT EXISTS email_logs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          campaign_id INTEGER NOT NULL,
+          contact_id INTEGER NOT NULL,
+          email TEXT NOT NULL,
+          status TEXT DEFAULT 'pending',
+          sent_at TEXT,
+          opened_at TEXT,
+          replied INTEGER DEFAULT 0,
+          error TEXT,
+          FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE,
+          FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE CASCADE
+        );
 
-      CREATE TABLE IF NOT EXISTS settings (
-        key TEXT PRIMARY KEY,
-        value TEXT NOT NULL
-      );
-    `);
+        CREATE TABLE IF NOT EXISTS settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        );
+      `);
+      await seedCSVContacts();
+    })();
   }
   await initPromise;
 }
