@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const CREDENTIALS = {
   email: "zaib@earth.com",
-  password: "zaiB@123",
+  password: "zaiB@123", 
 };
 
 export async function POST(request: NextRequest) {
