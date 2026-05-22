@@ -7,13 +7,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const campaignId = Number(id);
   const body = await request.json();
 
-  const campaign = campaignsDb.getById(campaignId);
+  const campaign = await campaignsDb.getById(campaignId);
   if (!campaign) return Response.json({ error: "Campaign not found" }, { status: 404 });
   if (campaign.status === "sent") {
     return Response.json({ error: "Campaign already sent" }, { status: 400 });
   }
 
-  let contacts = contactsDb.getAll();
+  let contacts = await contactsDb.getAll();
   if (body.contactIds && Array.isArray(body.contactIds)) {
     contacts = contacts.filter(c => body.contactIds.includes(c.id));
   } else if (campaign.niche) {
@@ -27,10 +27,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const results = { sent: 0, failed: 0, errors: [] as string[] };
 
-  campaignsDb.update(campaignId, { status: "sending" });
+  await campaignsDb.update(campaignId, { status: "sending" });
 
   for (const contact of contacts) {
-    const logResult = logsDb.create({
+    const logResult = await logsDb.create({
       campaign_id: campaignId,
       contact_id: contact.id,
       email: contact.email,
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       replied: 0,
       error: null,
     });
-    const logId = logResult.lastInsertRowid as number;
+    const logId = logResult.lastInsertRowid;
     const trackingPixelUrl = `${appUrl}/api/track/open/${logId}`;
 
     const personalizedSubject = personalizeText(campaign.subject, contact);
@@ -54,18 +54,18 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         trackingPixelUrl,
       });
 
-      logsDb.updateStatus(logId, "sent", { sent_at: new Date().toISOString() });
+      await logsDb.updateStatus(logId, "sent", { sent_at: new Date().toISOString() });
       results.sent++;
       await sleep(300);
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "Unknown error";
-      logsDb.updateStatus(logId, "failed", { error: errorMsg });
+      await logsDb.updateStatus(logId, "failed", { error: errorMsg });
       results.failed++;
       results.errors.push(`${contact.email}: ${errorMsg}`);
     }
   }
 
-  campaignsDb.update(campaignId, {
+  await campaignsDb.update(campaignId, {
     status: "sent",
     sent_at: new Date().toISOString(),
   });

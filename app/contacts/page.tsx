@@ -108,49 +108,77 @@ export default function ContactsPage() {
     !search || c.email.includes(search) || (c.name ?? "").toLowerCase().includes(search.toLowerCase()) || (c.niche ?? "").toLowerCase().includes(search.toLowerCase())
   );
 
+  function getInitials(name: string | null, email: string) {
+    if (name) return name[0].toUpperCase();
+    return email[0].toUpperCase();
+  }
+
+  const avatarColors = ["bg-blue-100 text-blue-700", "bg-purple-100 text-purple-700", "bg-green-100 text-green-700", "bg-orange-100 text-orange-700", "bg-rose-100 text-rose-700"];
+
   return (
-    <div className="p-8">
+    <div className="p-8 max-w-6xl">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Contacts</h2>
-          <p className="text-gray-500 text-sm mt-1">{contacts.length} total contacts</p>
+          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Contacts</h2>
+          <p className="text-gray-500 text-sm mt-1">{contacts.length} total contact{contacts.length !== 1 ? "s" : ""}</p>
         </div>
-        <div className="flex gap-3">
-          <label className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer transition-colors">
+        <div className="flex gap-2.5">
+          <label className="inline-flex items-center gap-1.5 px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer transition-colors">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
             Import CSV
             <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={handleCSVImport} />
           </label>
-          <button onClick={() => { resetForm(); setShowForm(true); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
-            + Add Contact
+          <button
+            onClick={() => { resetForm(); setShowForm(true); }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Contact
           </button>
         </div>
       </div>
 
       {showForm && (
-        <div className="bg-white border border-gray-200 rounded-xl p-6 mb-6">
-          <h3 className="font-semibold text-gray-900 mb-4">{editContact ? "Edit Contact" : "Add Contact"}</h3>
+        <div className="bg-white border border-gray-200 rounded-xl p-6 mb-6 shadow-sm">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="font-semibold text-gray-900">{editContact ? "Edit Contact" : "Add Contact"}</h3>
+            <button onClick={resetForm} className="text-gray-400 hover:text-gray-600 transition-colors">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
           <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
-              <input required type="email" value={form.email[0]} onChange={e => form.email[1](e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Email *</label>
+              <input required type="email" value={form.email[0]} onChange={e => form.email[1](e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-              <input type="text" value={form.name[0]} onChange={e => form.name[1](e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Name</label>
+              <input type="text" value={form.name[0]} onChange={e => form.name[1](e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Niche / Industry</label>
-              <input type="text" value={form.niche[0]} onChange={e => form.niche[1](e.target.value)} placeholder="e.g. SaaS, E-commerce, Real Estate" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Niche / Industry</label>
+              <input type="text" value={form.niche[0]} onChange={e => form.niche[1](e.target.value)}
+                placeholder="e.g. SaaS, E-commerce, Real Estate"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Company</label>
-              <input type="text" value={form.company[0]} onChange={e => form.company[1](e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Company</label>
+              <input type="text" value={form.company[0]} onChange={e => form.company[1](e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
             </div>
-            <div className="col-span-2 flex gap-3">
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+            <div className="col-span-2 flex gap-2.5 pt-1">
+              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
                 {editContact ? "Save Changes" : "Add Contact"}
               </button>
-              <button type="button" onClick={resetForm} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">
+              <button type="button" onClick={resetForm} className="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
                 Cancel
               </button>
             </div>
@@ -159,46 +187,68 @@ export default function ContactsPage() {
       )}
 
       <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-gray-100">
-          <input
-            type="text"
-            placeholder="Search contacts..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full max-w-sm border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+        <div className="p-4 border-b border-gray-100 flex items-center gap-3">
+          <div className="relative flex-1 max-w-sm">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="text"
+              placeholder="Search contacts..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            />
+          </div>
+          {search && (
+            <span className="text-xs text-gray-500">{filtered.length} result{filtered.length !== 1 ? "s" : ""}</span>
+          )}
         </div>
+
         {loading ? (
-          <div className="p-8 text-center text-gray-400">Loading...</div>
+          <div className="flex items-center justify-center py-16 text-gray-400">
+            <svg className="animate-spin mr-2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            Loading...
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="p-8 text-center text-gray-400">
+          <div className="py-16 text-center text-gray-400 text-sm">
             {search ? "No contacts match your search" : "No contacts yet. Add one or import a CSV."}
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>
-                <th className="text-left px-4 py-3 font-medium">Email</th>
-                <th className="text-left px-4 py-3 font-medium">Name</th>
-                <th className="text-left px-4 py-3 font-medium">Niche</th>
-                <th className="text-left px-4 py-3 font-medium">Company</th>
-                <th className="text-left px-4 py-3 font-medium">Added</th>
+            <thead>
+              <tr className="border-b border-gray-100">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">Contact</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">Niche</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">Company</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wide">Added</th>
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
-              {filtered.map(c => (
-                <tr key={c.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900">{c.email}</td>
-                  <td className="px-4 py-3 text-gray-600">{c.name ?? "—"}</td>
+            <tbody className="divide-y divide-gray-50">
+              {filtered.map((c, i) => (
+                <tr key={c.id} className="hover:bg-gray-50/70 transition-colors">
                   <td className="px-4 py-3">
-                    {c.niche ? <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">{c.niche}</span> : "—"}
+                    <div className="flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${avatarColors[i % avatarColors.length]}`}>
+                        {getInitials(c.name, c.email)}
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{c.name ?? <span className="text-gray-400 font-normal">No name</span>}</p>
+                        <p className="text-xs text-gray-400">{c.email}</p>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{c.company ?? "—"}</td>
-                  <td className="px-4 py-3 text-gray-400">{c.created_at.split("T")[0]}</td>
+                  <td className="px-4 py-3">
+                    {c.niche
+                      ? <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs font-medium border border-blue-100">{c.niche}</span>
+                      : <span className="text-gray-300">—</span>}
+                  </td>
+                  <td className="px-4 py-3 text-gray-500">{c.company ?? <span className="text-gray-300">—</span>}</td>
+                  <td className="px-4 py-3 text-gray-400 text-xs">{c.created_at.split("T")[0]}</td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => startEdit(c)} className="text-blue-600 hover:underline text-xs mr-3">Edit</button>
-                    <button onClick={() => deleteContact(c.id)} className="text-red-500 hover:underline text-xs">Delete</button>
+                    <button onClick={() => startEdit(c)} className="text-blue-500 hover:text-blue-700 text-xs font-medium mr-3 transition-colors">Edit</button>
+                    <button onClick={() => deleteContact(c.id)} className="text-red-400 hover:text-red-600 text-xs font-medium transition-colors">Delete</button>
                   </td>
                 </tr>
               ))}

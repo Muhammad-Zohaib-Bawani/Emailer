@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sf http://localhost:3001)",
+      "Bash(npx tsc *)",
+      "Bash(npm install *)",
+      "Bash(winget install *)",
+      "Bash(iwr https://get.turso.tech/windows.ps1)",
+      "Bash(iex)",
+      "PowerShell(iwr https://get.turso.tech/windows.ps1 | iex 2>&1)"
+    ]
+  }
+}

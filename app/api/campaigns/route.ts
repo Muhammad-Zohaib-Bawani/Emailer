@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { campaignsDb } from "@/lib/db";
 
 export async function GET() {
-  const campaigns = campaignsDb.getAll();
+  const campaigns = await campaignsDb.getAll();
   return Response.json(campaigns);
 }
 
@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "name, subject, and body are required" }, { status: 400 });
   }
 
-  const result = campaignsDb.create({
+  const result = await campaignsDb.create({
     name: body.name,
     subject: body.subject,
     body: body.body,

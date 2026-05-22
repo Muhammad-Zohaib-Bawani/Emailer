@@ -22,13 +22,12 @@ export async function GET(request: NextRequest) {
     const { tokens } = await oauth2Client.getToken(code);
     oauth2Client.setCredentials(tokens);
 
-    settingsDb.set("gmail_tokens", JSON.stringify(tokens));
+    await settingsDb.set("gmail_tokens", JSON.stringify(tokens));
 
-    // Get connected email address
     const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client });
     const userInfo = await oauth2.userinfo.get();
     if (userInfo.data.email) {
-      settingsDb.set("gmail_email", userInfo.data.email);
+      await settingsDb.set("gmail_email", userInfo.data.email);
     }
 
     redirect("/settings?success=gmail_connected");

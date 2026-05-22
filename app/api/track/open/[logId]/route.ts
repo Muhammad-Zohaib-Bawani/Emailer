@@ -8,7 +8,7 @@ const PIXEL = Buffer.from(
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ logId: string }> }) {
   const { logId } = await params;
-  logsDb.markOpened(Number(logId));
+  await logsDb.markOpened(Number(logId));
 
   return new Response(PIXEL, {
     headers: {

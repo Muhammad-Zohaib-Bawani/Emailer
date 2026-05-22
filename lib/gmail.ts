@@ -23,16 +23,16 @@ export function getAuthUrl() {
 }
 
 export async function getAuthorizedClient() {
-  const tokens = settingsDb.get("gmail_tokens");
+  const tokens = await settingsDb.get("gmail_tokens");
   if (!tokens) return null;
 
   const oauth2Client = getOAuthClient();
   oauth2Client.setCredentials(JSON.parse(tokens));
 
-  oauth2Client.on("tokens", (newTokens) => {
+  oauth2Client.on("tokens", async (newTokens) => {
     if (newTokens.refresh_token) {
-      const existing = JSON.parse(settingsDb.get("gmail_tokens") || "{}");
-      settingsDb.set("gmail_tokens", JSON.stringify({ ...existing, ...newTokens }));
+      const existing = JSON.parse(await settingsDb.get("gmail_tokens") || "{}");
+      await settingsDb.set("gmail_tokens", JSON.stringify({ ...existing, ...newTokens }));
     }
   });
 
@@ -46,6 +46,7 @@ export function isGmailConfigured(): boolean {
 export async function getConnectedEmail(): Promise<string | null> {
   return settingsDb.get("gmail_email");
 }
+
 
 export async function sendEmail({
   to,

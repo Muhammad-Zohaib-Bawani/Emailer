@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { contactsDb } from "@/lib/db";
 
 export async function GET() {
-  const contacts = contactsDb.getAll();
+  const contacts = await contactsDb.getAll();
   return Response.json(contacts);
 }
 
@@ -22,12 +22,12 @@ export async function POST(request: NextRequest) {
       company: c.company ?? null,
       data: JSON.stringify(c.data ?? {}),
     }));
-    const inserted = contactsDb.bulkInsert(rows);
+    const inserted = await contactsDb.bulkInsert(rows);
     return Response.json({ inserted });
   }
 
   try {
-    const result = contactsDb.create({
+    const result = await contactsDb.create({
       email: body.email,
       name: body.name ?? null,
       niche: body.niche ?? null,
