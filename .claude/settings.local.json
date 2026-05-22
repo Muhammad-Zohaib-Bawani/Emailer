@@ -8,7 +8,11 @@
       "Bash(iwr https://get.turso.tech/windows.ps1)",
       "Bash(iex)",
       "PowerShell(iwr https://get.turso.tech/windows.ps1 | iex 2>&1)",
-      "WebFetch(domain:volunteer-portal-three.vercel.app)"
+      "WebFetch(domain:volunteer-portal-three.vercel.app)",
+      "Bash(npm ls *)",
+      "Bash(npm info *)",
+      "Bash(npm run *)",
+      "Bash(npm *)"
     ]
   }
 }

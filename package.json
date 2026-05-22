@@ -6,10 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "node scripts/stub-domexception.cjs"
   },
   "dependencies": {
-    "@libsql/client": "^0.14.0",
+    "@libsql/client": "^0.17.3",
     "googleapis": "^172.0.0",
     "groq-sdk": "^1.2.0",
     "lucide-react": "^1.16.0",
@@ -17,6 +18,9 @@
     "nodemailer": "^8.0.7",
     "react": "19.2.4",
     "react-dom": "19.2.4"
+  },
+  "overrides": {
+    "node-domexception": "file:../../patches/node-domexception"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
